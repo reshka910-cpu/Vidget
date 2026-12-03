@@ -1,0 +1,383 @@
+name: Build widget
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Create project
+        run: |
+          mkdir -p .
+          cat > settings.gradle.kts <<'EOF_X'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "urok"
+          include(":app")
+          EOF_X
+          mkdir -p .
+          cat > build.gradle.kts <<'EOF_X'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF_X
+          mkdir -p app
+          cat > app/build.gradle.kts <<'EOF_X'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.example.urok"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.example.urok"
+                  minSdk = 26
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+          }
+          EOF_X
+          echo 'android.useAndroidX=true' > gradle.properties
+          mkdir -p app/src/main
+          cat > app/src/main/AndroidManifest.xml <<'EOF_X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:allowBackup="true"
+                  android:label="Уроки">
+                  <receiver android:name=".LessonWidget" android:exported="false">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                          <action android:name="com.example.urok.TICK" />
+                      </intent-filter>
+                      <meta-data android:name="android.appwidget.provider"
+                          android:resource="@xml/widget_info" />
+                  </receiver>
+              </application>
+          </manifest>
+          EOF_X
+          mkdir -p app/src/main/java/com/example/urok
+          cat > app/src/main/java/com/example/urok/LessonWidget.kt <<'EOF_X'
+          package com.example.urok
+          
+          import android.app.AlarmManager
+          import android.app.PendingIntent
+          import android.appwidget.AppWidgetManager
+          import android.appwidget.AppWidgetProvider
+          import android.content.ComponentName
+          import android.content.Context
+          import android.content.Intent
+          import android.os.SystemClock
+          import android.widget.RemoteViews
+          import java.text.SimpleDateFormat
+          import java.util.Calendar
+          import java.util.Locale
+          
+          class LessonWidget : AppWidgetProvider() {
+          
+              data class L(val name: String, val room: String)
+              data class Slot(val l: L, val s: Long, val e: Long)
+          
+              companion object {
+                  const val TICK = "com.example.urok.TICK"
+          
+                  // start h, start m, end h, end m
+                  private val T = arrayOf(
+                      intArrayOf(8, 0, 8, 45), intArrayOf(8, 55, 9, 40), intArrayOf(10, 0, 10, 45),
+                      intArrayOf(11, 5, 11, 50), intArrayOf(12, 10, 12, 55), intArrayOf(13, 10, 13, 55),
+                      intArrayOf(14, 5, 14, 50)
+                  )
+          
+                  private val SP = L("Физкультура", "Спортзал")
+          
+                  // 7 слотов в день, null = нет урока
+                  private val S: Map<Int, List<L?>> = mapOf(
+                      Calendar.MONDAY to listOf(L("Математика", "227"), L("География", "324"), L("Этика", "228"),
+                          L("История", "226"), SP, L("Литература", "209"), null),
+                      Calendar.TUESDAY to listOf(L("Литература", "209"), L("Природа", "324"), L("Технологии", "109"),
+                          L("Технологии", "109"), L("Математика", "227"), L("Литература", "209"), L("Английский", "310")),
+                      Calendar.WEDNESDAY to listOf(L("Русский", "224"), L("Математика", "227"), L("Математика", "227"),
+                          SP, L("Английский", "310"), L("Рисование", "4"), L("ИТ", "223")),
+                      Calendar.THURSDAY to listOf(L("Природа", "305"), L("Русский", "224"), L("История", "226"),
+                          L("Русский", "224"), SP, L("Жизн. навыки", "307"), L("Английский", "310")),
+                      Calendar.FRIDAY to listOf(L("Русский", "224"), L("География", "324"), L("Русский", "108"),
+                          L("Литература", "209"), L("Литература", "209"), L("Музыка", "112"), null)
+                  )
+          
+                  private fun at(day: Calendar, i: Int, end: Boolean): Long {
+                      val c = day.clone() as Calendar
+                      c.set(Calendar.HOUR_OF_DAY, T[i][if (end) 2 else 0])
+                      c.set(Calendar.MINUTE, T[i][if (end) 3 else 1])
+                      c.set(Calendar.SECOND, 0)
+                      c.set(Calendar.MILLISECOND, 0)
+                      return c.timeInMillis
+                  }
+          
+                  private fun slots(now: Long): List<Slot> {
+                      val out = ArrayList<Slot>()
+                      val d = Calendar.getInstance().apply { timeInMillis = now }
+                      repeat(8) {
+                          S[d.get(Calendar.DAY_OF_WEEK)]?.forEachIndexed { i, l ->
+                              if (l != null) {
+                                  val e = at(d, i, true)
+                                  if (e > now) out.add(Slot(l, at(d, i, false), e))
+                              }
+                          }
+                          d.add(Calendar.DAY_OF_YEAR, 1)
+                      }
+                      return out
+                  }
+          
+                  private fun sameDay(a: Long, b: Long): Boolean {
+                      val x = Calendar.getInstance().apply { timeInMillis = a }
+                      val y = Calendar.getInstance().apply { timeInMillis = b }
+                      return x.get(Calendar.YEAR) == y.get(Calendar.YEAR) &&
+                          x.get(Calendar.DAY_OF_YEAR) == y.get(Calendar.DAY_OF_YEAR)
+                  }
+          
+                  fun update(ctx: Context) {
+                      val mgr = AppWidgetManager.getInstance(ctx)
+                      val ids = mgr.getAppWidgetIds(ComponentName(ctx, LessonWidget::class.java))
+                      if (ids.isEmpty()) return
+                      val now = System.currentTimeMillis()
+                      val sl = slots(now)
+                      val v = RemoteViews(ctx.packageName, R.layout.widget)
+                      val cur = sl.firstOrNull()
+                      if (cur == null) {
+                          v.setTextViewText(R.id.name, "Уроков нет")
+                          mgr.updateAppWidget(ids, v); return
+                      }
+                      val active = cur.s <= now
+                      val target = if (active) cur.e else cur.s
+                      val pct = if (active) ((now - cur.s) * 100 / (cur.e - cur.s)).toInt() else 0
+          
+                      v.setTextViewText(R.id.label, if (active) "Текущий урок" else "Перемена · дальше")
+                      v.setTextViewText(R.id.name, cur.l.name)
+                      v.setTextViewText(R.id.timer_label, if (active) "До конца урока:" else "До начала урока:")
+                      v.setChronometerCountDown(R.id.timer, true)
+                      v.setChronometer(R.id.timer, SystemClock.elapsedRealtime() + (target - now), null, true)
+                      v.setProgressBar(R.id.ring, 100, pct, false)
+                      v.setProgressBar(R.id.bar, 100, pct, false)
+                      v.setTextViewText(R.id.percent, "$pct%")
+          
+                      val nx = sl.getOrNull(1)
+                      if (nx != null) {
+                          val f = if (sameDay(now, nx.s)) "HH:mm" else "EE HH:mm"
+                          v.setTextViewText(R.id.next_label, if (active) "Следующий урок" else "Потом")
+                          v.setTextViewText(R.id.next_name, nx.l.name)
+                          v.setTextViewText(R.id.next_time, SimpleDateFormat(f, Locale("ru")).format(nx.s))
+                          v.setTextViewText(R.id.next_room, "Каб. ${nx.l.room}")
+                      } else {
+                          v.setTextViewText(R.id.next_label, "Дальше")
+                          v.setTextViewText(R.id.next_name, "Уроков нет")
+                          v.setTextViewText(R.id.next_time, "")
+                          v.setTextViewText(R.id.next_room, "")
+                      }
+                      mgr.updateAppWidget(ids, v)
+                  }
+          
+                  private fun pi(ctx: Context) = PendingIntent.getBroadcast(
+                      ctx, 0, Intent(ctx, LessonWidget::class.java).setAction(TICK),
+                      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                  )
+          
+                  fun schedule(ctx: Context) {
+                      val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                      val t = (System.currentTimeMillis() / 60000 + 1) * 60000
+                      am.setAndAllowWhileIdle(AlarmManager.RTC, t, pi(ctx))
+                  }
+              }
+          
+              override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) {
+                  update(ctx); schedule(ctx)
+              }
+          
+              override fun onReceive(ctx: Context, intent: Intent) {
+                  super.onReceive(ctx, intent)
+                  if (intent.action == TICK) { update(ctx); schedule(ctx) }
+              }
+          
+              override fun onEnabled(ctx: Context) = schedule(ctx)
+          
+              override fun onDisabled(ctx: Context) {
+                  (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pi(ctx))
+              }
+          }
+          EOF_X
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/bar_progress.xml <<'EOF_X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:id="@android:id/background">
+                  <shape><solid android:color="#33FFFFFF" /><corners android:radius="3dp" /></shape>
+              </item>
+              <item android:id="@android:id/progress">
+                  <clip>
+                      <shape><solid android:color="#8B5CF6" /><corners android:radius="3dp" /></shape>
+                  </clip>
+              </item>
+          </layer-list>
+          EOF_X
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/icon_bg.xml <<'EOF_X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#5B3FD9" />
+              <corners android:radius="14dp" />
+          </shape>
+          EOF_X
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/ring_progress.xml <<'EOF_X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:id="@android:id/background">
+                  <shape android:shape="ring" android:innerRadiusRatio="2.5" android:thicknessRatio="10" android:useLevel="false">
+                      <solid android:color="#33FFFFFF" />
+                  </shape>
+              </item>
+              <item android:id="@android:id/progress">
+                  <rotate android:fromDegrees="270" android:toDegrees="270" android:pivotX="50%" android:pivotY="50%">
+                      <shape android:shape="ring" android:innerRadiusRatio="2.5" android:thicknessRatio="10" android:useLevel="true">
+                          <solid android:color="#8B5CF6" />
+                      </shape>
+                  </rotate>
+              </item>
+          </layer-list>
+          EOF_X
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/widget_bg.xml <<'EOF_X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <gradient android:angle="315" android:startColor="#2A2160" android:endColor="#0E0C1F" />
+              <corners android:radius="28dp" />
+              <stroke android:width="1dp" android:color="#443F7A" />
+          </shape>
+          EOF_X
+          mkdir -p app/src/main/res/layout
+          cat > app/src/main/res/layout/widget.xml <<'EOF_X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="@drawable/widget_bg"
+              android:orientation="vertical"
+              android:padding="16dp">
+          
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+          
+                  <TextView
+                      android:layout_width="52dp"
+                      android:layout_height="52dp"
+                      android:background="@drawable/icon_bg"
+                      android:gravity="center"
+                      android:text="📖"
+                      android:textSize="24sp" />
+          
+                  <LinearLayout
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_marginStart="12dp"
+                      android:layout_weight="1"
+                      android:orientation="vertical">
+          
+                      <TextView android:id="@+id/label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                          android:textColor="#A9A4D6" android:textSize="12sp" />
+                      <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:maxLines="1" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                      <TextView android:id="@+id/timer_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                          android:textColor="#A9A4D6" android:textSize="12sp" />
+                      <Chronometer android:id="@+id/timer" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                          android:textColor="#FFFFFF" android:textSize="36sp" android:textStyle="bold" />
+                  </LinearLayout>
+          
+                  <FrameLayout android:layout_width="72dp" android:layout_height="72dp">
+                      <ProgressBar
+                          android:id="@+id/ring"
+                          style="?android:attr/progressBarStyleHorizontal"
+                          android:layout_width="match_parent"
+                          android:layout_height="match_parent"
+                          android:indeterminate="false"
+                          android:max="100"
+                          android:progressDrawable="@drawable/ring_progress" />
+                      <TextView android:id="@+id/percent" android:layout_width="match_parent" android:layout_height="match_parent"
+                          android:gravity="center" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
+                  </FrameLayout>
+              </LinearLayout>
+          
+              <ProgressBar
+                  android:id="@+id/bar"
+                  style="?android:attr/progressBarStyleHorizontal"
+                  android:layout_width="match_parent"
+                  android:layout_height="6dp"
+                  android:layout_marginTop="8dp"
+                  android:indeterminate="false"
+                  android:max="100"
+                  android:progressDrawable="@drawable/bar_progress" />
+          
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="10dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+          
+                  <TextView
+                      android:layout_width="34dp" android:layout_height="34dp"
+                      android:background="@drawable/icon_bg" android:gravity="center"
+                      android:text="📅" android:textSize="16sp" />
+          
+                  <LinearLayout
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+                      <TextView android:id="@+id/next_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                          android:textColor="#A9A4D6" android:textSize="11sp" />
+                      <TextView android:id="@+id/next_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:maxLines="1" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+                  </LinearLayout>
+          
+                  <TextView android:id="@+id/next_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:layout_marginStart="8dp" android:textColor="#FFFFFF" android:textSize="15sp" />
+                  <TextView android:id="@+id/next_room" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:layout_marginStart="10dp" android:textColor="#CFC9FF" android:textSize="15sp" />
+              </LinearLayout>
+          </LinearLayout>
+          EOF_X
+          mkdir -p app/src/main/res/xml
+          cat > app/src/main/res/xml/widget_info.xml <<'EOF_X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="250dp"
+              android:minHeight="120dp"
+              android:targetCellWidth="4"
+              android:targetCellHeight="2"
+              android:updatePeriodMillis="1800000"
+              android:initialLayout="@layout/widget"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen" />
+          EOF_X
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: urok-widget
+          path: app/build/outputs/apk/debug/app-debug.apk
