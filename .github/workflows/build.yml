@@ -15,6 +15,7 @@ jobs:
           gradle-version: 8.7
       - name: Create project
         run: |
+          echo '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' | base64 -d > k.jks
           mkdir -p .
           cat > settings.gradle.kts <<'EOF_X'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -42,8 +43,16 @@ jobs:
                   applicationId = "com.example.urok"
                   minSdk = 26
                   targetSdk = 34
-                  versionCode = 1
-                  versionName = "1.0"
+                  versionCode = 2
+                  versionName = "2.0"
+              }
+              signingConfigs {
+                  getByName("debug") {
+                      storeFile = file("../k.jks")
+                      storePassword = "android"
+                      keyAlias = "urok"
+                      keyPassword = "android"
+                  }
               }
               compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_17
@@ -58,21 +67,135 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-          <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
-          <application
-                  android:allowBackup="true"
-                  android:label="Уроки">
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+              <application android:allowBackup="true" android:label="Уроки">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
                   <receiver android:name=".LessonWidget" android:exported="false">
                       <intent-filter>
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                           <action android:name="com.example.urok.TICK" />
-                  <action android:name="android.intent.action.TIME_SET" />
+                          <action android:name="android.intent.action.TIME_SET" />
                       </intent-filter>
-                      <meta-data android:name="android.appwidget.provider"
-                          android:resource="@xml/widget_info" />
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
                   </receiver>
               </application>
           </manifest>
+          EOF_X
+          mkdir -p app/src/main/java/com/example/urok
+          cat > app/src/main/java/com/example/urok/Core.kt <<'EOF_X'
+          package com.example.urok
+          
+          import android.content.Context
+          import android.content.SharedPreferences
+          import android.graphics.*
+          import java.io.File
+          
+          object Cfg {
+              private fun p(c: Context) = c.getSharedPreferences("cfg", 0)
+              const val DT = "8:00-8:45;8:55-9:40;10:00-10:45;11:05-11:50;12:10-12:55;13:10-13:55;14:05-14:50"
+              val DS = listOf(
+                  "Математика,227;География,324;Этика,228;История,226;Физкультура,Спортзал;Литература,209;",
+                  "Литература,209;Природа,324;Технологии,109;Технологии,109;Математика,227;Литература,209;Английский,310",
+                  "Русский,224;Математика,227;Математика,227;Физкультура,Спортзал;Английский,310;Рисование,4;ИТ,223",
+                  "Природа,305;Русский,224;История,226;Русский,224;Физкультура,Спортзал;Жизн. навыки,307;Английский,310",
+                  "Русский,224;География,324;Русский,108;Литература,209;Литература,209;Музыка,112;"
+              ).joinToString("\n")
+          
+              fun s(c: Context, k: String, d: String): String = p(c).getString(k, d) ?: d
+              fun i(c: Context, k: String, d: Int): Int = p(c).getInt(k, d)
+              fun b(c: Context, k: String): Boolean = p(c).getBoolean(k, true)
+              fun col(c: Context, k: String, d: String): Int =
+                  try { Color.parseColor(s(c, k, d)) } catch (e: Exception) { Color.parseColor(d) }
+              fun edit(c: Context, f: SharedPreferences.Editor.() -> Unit) { p(c).edit().apply(f).apply() }
+          }
+          
+          object Draw {
+              private fun bmp(w: Int, h: Int) = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+          
+              fun bg(c: Context): Bitmap {
+                  val w = 900
+                  val h = 450
+                  val b = bmp(w, h)
+                  val cv = Canvas(b)
+                  val r = Cfg.i(c, "radius", 40) * 1.2f
+                  val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
+                  cv.clipPath(Path().apply { addRoundRect(rect, r, r, Path.Direction.CW) })
+                  val a = Cfg.i(c, "alpha", 100) * 255 / 100
+                  val p = Paint(Paint.ANTI_ALIAS_FLAG)
+                  p.alpha = a
+                  val f = File(c.filesDir, "bg.jpg")
+                  val img = if (f.exists()) BitmapFactory.decodeFile(f.path) else null
+                  if (img != null) {
+                      val sc = maxOf(w / img.width.toFloat(), h / img.height.toFloat())
+                      val dw = img.width * sc
+                      val dh = img.height * sc
+                      cv.drawBitmap(img, null, RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2), p)
+                      cv.drawColor(Color.argb(Cfg.i(c, "dim", 40) * a / 100, 0, 0, 0))
+                  } else {
+                      p.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(),
+                          Cfg.col(c, "bg1", "#2A2160"), Cfg.col(c, "bg2", "#0E0C1F"), Shader.TileMode.CLAMP)
+                      cv.drawRect(rect, p)
+                  }
+                  return b
+              }
+          
+              fun ring(pct: Int, text: String, acc: Int, tx: Int): Bitmap {
+                  val s = 240
+                  val b = bmp(s, s)
+                  val cv = Canvas(b)
+                  val w = 26f
+                  val p = Paint(Paint.ANTI_ALIAS_FLAG)
+                  p.style = Paint.Style.STROKE
+                  p.strokeWidth = w
+                  p.strokeCap = Paint.Cap.ROUND
+                  val r = RectF(w, w, s - w, s - w)
+                  p.color = Color.argb(60, 255, 255, 255)
+                  cv.drawArc(r, 0f, 360f, false, p)
+                  p.color = acc
+                  if (pct > 0) cv.drawArc(r, -90f, pct * 3.6f, false, p)
+                  val t = Paint(Paint.ANTI_ALIAS_FLAG)
+                  t.color = tx
+                  t.textSize = 58f
+                  t.typeface = Typeface.DEFAULT_BOLD
+                  t.textAlign = Paint.Align.CENTER
+                  cv.drawText(text, s / 2f, s / 2f - (t.ascent() + t.descent()) / 2, t)
+                  return b
+              }
+          
+              fun bar(pct: Int, acc: Int): Bitmap {
+                  val w = 900
+                  val h = 24
+                  val b = bmp(w, h)
+                  val cv = Canvas(b)
+                  val p = Paint(Paint.ANTI_ALIAS_FLAG)
+                  p.color = Color.argb(60, 255, 255, 255)
+                  cv.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), 12f, 12f, p)
+                  if (pct > 0) {
+                      p.color = acc
+                      cv.drawRoundRect(RectF(0f, 0f, maxOf(h.toFloat(), w * pct / 100f), h.toFloat()), 12f, 12f, p)
+                  }
+                  return b
+              }
+          
+              fun icon(e: String, acc: Int): Bitmap {
+                  val s = 120
+                  val b = bmp(s, s)
+                  val cv = Canvas(b)
+                  val p = Paint(Paint.ANTI_ALIAS_FLAG)
+                  p.color = acc
+                  cv.drawRoundRect(RectF(0f, 0f, s.toFloat(), s.toFloat()), 30f, 30f, p)
+                  val t = Paint(Paint.ANTI_ALIAS_FLAG)
+                  t.textSize = 64f
+                  t.textAlign = Paint.Align.CENTER
+                  cv.drawText(e, s / 2f, s / 2f - (t.ascent() + t.descent()) / 2, t)
+                  return b
+              }
+          }
           EOF_X
           mkdir -p app/src/main/java/com/example/urok
           cat > app/src/main/java/com/example/urok/LessonWidget.kt <<'EOF_X'
@@ -87,59 +210,52 @@ jobs:
           import android.content.Intent
           import android.os.Build
           import android.os.SystemClock
+          import android.util.TypedValue
+          import android.view.View
           import android.widget.RemoteViews
-          import java.text.SimpleDateFormat
           import java.util.Calendar
-          import java.util.Locale
           
           class LessonWidget : AppWidgetProvider() {
           
-              data class L(val name: String, val room: String)
-              data class Slot(val l: L, val s: Long, val e: Long)
+              data class Slot(val n: String, val r: String, val s: Long, val e: Long)
           
               companion object {
                   const val TICK = "com.example.urok.TICK"
+                  private val DN = arrayOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
+                  private val TRE = Regex("(\\d+):(\\d+)\\s*-\\s*(\\d+):(\\d+)")
           
-                  // start h, start m, end h, end m
-                  private val T = arrayOf(
-                      intArrayOf(8, 0, 8, 45), intArrayOf(8, 55, 9, 40), intArrayOf(10, 0, 10, 45),
-                      intArrayOf(11, 5, 11, 50), intArrayOf(12, 10, 12, 55), intArrayOf(13, 10, 13, 55),
-                      intArrayOf(14, 5, 14, 50)
-                  )
-          
-                  private val SP = L("Физкультура", "Спортзал")
-          
-                  // 7 слотов в день, null = нет урока
-                  private val S: Map<Int, List<L?>> = mapOf(
-                      Calendar.MONDAY to listOf(L("Математика", "227"), L("География", "324"), L("Этика", "228"),
-                          L("История", "226"), SP, L("Литература", "209"), null),
-                      Calendar.TUESDAY to listOf(L("Литература", "209"), L("Природа", "324"), L("Технологии", "109"),
-                          L("Технологии", "109"), L("Математика", "227"), L("Литература", "209"), L("Английский", "310")),
-                      Calendar.WEDNESDAY to listOf(L("Русский", "224"), L("Математика", "227"), L("Математика", "227"),
-                          SP, L("Английский", "310"), L("Рисование", "4"), L("ИТ", "223")),
-                      Calendar.THURSDAY to listOf(L("Природа", "305"), L("Русский", "224"), L("История", "226"),
-                          L("Русский", "224"), SP, L("Жизн. навыки", "307"), L("Английский", "310")),
-                      Calendar.FRIDAY to listOf(L("Русский", "224"), L("География", "324"), L("Русский", "108"),
-                          L("Литература", "209"), L("Литература", "209"), L("Музыка", "112"), null)
-                  )
-          
-                  private fun at(day: Calendar, i: Int, end: Boolean): Long {
-                      val c = day.clone() as Calendar
-                      c.set(Calendar.HOUR_OF_DAY, T[i][if (end) 2 else 0])
-                      c.set(Calendar.MINUTE, T[i][if (end) 3 else 1])
-                      c.set(Calendar.SECOND, 0)
-                      c.set(Calendar.MILLISECOND, 0)
+                  private fun at(d: Calendar, h: Int, m: Int): Long {
+                      val c = d.clone() as Calendar
+                      c.set(Calendar.HOUR_OF_DAY, h); c.set(Calendar.MINUTE, m)
+                      c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
                       return c.timeInMillis
                   }
           
-                  private fun slots(now: Long): List<Slot> {
+                  private fun same(a: Long, b: Long): Boolean {
+                      val x = Calendar.getInstance().apply { timeInMillis = a }
+                      val y = Calendar.getInstance().apply { timeInMillis = b }
+                      return x.get(Calendar.YEAR) == y.get(Calendar.YEAR) &&
+                          x.get(Calendar.DAY_OF_YEAR) == y.get(Calendar.DAY_OF_YEAR)
+                  }
+          
+                  private fun dayIdx(d: Calendar) = (d.get(Calendar.DAY_OF_WEEK) + 5) % 7
+          
+                  fun slots(c: Context, now: Long): List<Slot> {
+                      val tm = Cfg.s(c, "times", Cfg.DT).split(";").mapNotNull { t ->
+                          TRE.find(t)?.groupValues?.drop(1)?.map { it.toInt() }
+                      }
+                      val days = Cfg.s(c, "sched", Cfg.DS).split("\n")
                       val out = ArrayList<Slot>()
                       val d = Calendar.getInstance().apply { timeInMillis = now }
                       repeat(8) {
-                          S[d.get(Calendar.DAY_OF_WEEK)]?.forEachIndexed { i, l ->
-                              if (l != null) {
-                                  val e = at(d, i, true)
-                                  if (e > now) out.add(Slot(l, at(d, i, false), e))
+                          val di = dayIdx(d)
+                          val line = if (di < 5) days.getOrNull(di) else null
+                          line?.split(";")?.forEachIndexed { i, x ->
+                              val t = tm.getOrNull(i)
+                              val nm = x.substringBefore(",").trim()
+                              if (t != null && nm.isNotEmpty()) {
+                                  val e = at(d, t[2], t[3])
+                                  if (e > now) out.add(Slot(nm, x.substringAfter(",", "").trim(), at(d, t[0], t[1]), e))
                               }
                           }
                           d.add(Calendar.DAY_OF_YEAR, 1)
@@ -147,237 +263,345 @@ jobs:
                       return out
                   }
           
-                  private fun sameDay(a: Long, b: Long): Boolean {
-                      val x = Calendar.getInstance().apply { timeInMillis = a }
-                      val y = Calendar.getInstance().apply { timeInMillis = b }
-                      return x.get(Calendar.YEAR) == y.get(Calendar.YEAR) &&
-                          x.get(Calendar.DAY_OF_YEAR) == y.get(Calendar.DAY_OF_YEAR)
+                  private fun hasToday(c: Context, now: Long): Boolean {
+                      val di = dayIdx(Calendar.getInstance().apply { timeInMillis = now })
+                      if (di >= 5) return false
+                      val line = Cfg.s(c, "sched", Cfg.DS).split("\n").getOrNull(di) ?: return false
+                      return line.split(";").any { it.substringBefore(",").isNotBlank() }
                   }
           
-                  fun update(ctx: Context) {
-                      val mgr = AppWidgetManager.getInstance(ctx)
-                      val ids = mgr.getAppWidgetIds(ComponentName(ctx, LessonWidget::class.java))
+                  private fun fmt(ms: Long, now: Long): String {
+                      val d = Calendar.getInstance().apply { timeInMillis = ms }
+                      val t = String.format("%02d:%02d", d.get(Calendar.HOUR_OF_DAY), d.get(Calendar.MINUTE))
+                      return if (same(ms, now)) t else DN[dayIdx(d)] + " " + t
+                  }
+          
+                  fun refresh(c: Context) { update(c); schedule(c) }
+          
+                  fun update(c: Context) {
+                      val m = AppWidgetManager.getInstance(c)
+                      val ids = m.getAppWidgetIds(ComponentName(c, LessonWidget::class.java))
                       if (ids.isEmpty()) return
                       val now = System.currentTimeMillis()
-                      val sl = slots(now)
-                      val v = RemoteViews(ctx.packageName, R.layout.widget)
+                      val sl = slots(c, now)
+                      val v = RemoteViews(c.packageName, R.layout.widget)
+                      val acc = Cfg.col(c, "acc", "#8B5CF6")
+                      val tx = Cfg.col(c, "txt", "#FFFFFF")
+                      val sub = (tx and 0xFFFFFF) or (0xB0 shl 24)
+                      val sc = Cfg.i(c, "size", 100) / 100f
+          
                       val cur = sl.firstOrNull()
-                      if (cur == null) {
-                          v.setTextViewText(R.id.name, "Уроков нет")
-                          mgr.updateAppWidget(ids, v); return
+                      val active = cur != null && cur.s <= now
+                      val today = cur != null && same(cur.s, now)
+                      var label = "Сегодня"
+                      var name = "Уроков нет"
+                      var tl = ""
+                      var pct = 100
+                      var rt = "—"
+                      var target = 0L
+                      var nxt: Slot? = null
+                      var nl = "Следующий урок"
+                      if (cur != null) {
+                          if (active) {
+                              label = "Текущий урок"; name = cur.n; tl = "До конца урока:"; target = cur.e
+                              pct = ((now - cur.s) * 100 / (cur.e - cur.s)).toInt(); rt = "$pct%"; nxt = sl.getOrNull(1)
+                          } else if (today) {
+                              label = "Перемена · дальше"; name = cur.n; tl = "До начала урока:"; target = cur.s
+                              pct = 0; rt = "0%"; nxt = sl.getOrNull(1); nl = "Потом"
+                          } else {
+                              name = if (hasToday(c, now)) "Уроки окончены" else "Выходной"
+                              rt = "✓"; nxt = cur
+                          }
                       }
-                      val active = cur.s <= now
-                      val target = if (active) cur.e else cur.s
-                      val pct = if (active) ((now - cur.s) * 100 / (cur.e - cur.s)).toInt() else 0
           
-                      v.setTextViewText(R.id.label, if (active) "Текущий урок" else "Перемена · дальше")
-                      v.setTextViewText(R.id.name, cur.l.name)
-                      val mins = ((target - now + 59999) / 60000).toInt()
-                      val left = if (mins >= 60) "${mins / 60} ч ${mins % 60} мин" else "$mins мин"
-                      v.setTextViewText(R.id.timer_label, (if (active) "До конца урока" else "До начала урока") + " · " + left)
-                      v.setOnClickPendingIntent(R.id.root, pi(ctx))
-                      v.setChronometerCountDown(R.id.timer, true)
-                      v.setChronometer(R.id.timer, SystemClock.elapsedRealtime() + (target - now), null, true)
-                      v.setProgressBar(R.id.ring, 100, pct, false)
-                      v.setProgressBar(R.id.bar, 100, pct, false)
-                      v.setTextViewText(R.id.percent, "$pct%")
+                      v.setImageViewBitmap(R.id.bg, Draw.bg(c))
+                      v.setImageViewBitmap(R.id.icon1, Draw.icon("📖", acc))
+                      v.setImageViewBitmap(R.id.icon2, Draw.icon("📅", acc))
+                      v.setImageViewBitmap(R.id.ring, Draw.ring(pct, rt, acc, tx))
+                      v.setImageViewBitmap(R.id.bar, Draw.bar(pct, acc))
           
-                      val nx = sl.getOrNull(1)
-                      if (nx != null) {
-                          val f = if (sameDay(now, nx.s)) "HH:mm" else "EE HH:mm"
-                          v.setTextViewText(R.id.next_label, if (active) "Следующий урок" else "Потом")
-                          v.setTextViewText(R.id.next_name, nx.l.name)
-                          v.setTextViewText(R.id.next_time, SimpleDateFormat(f, Locale("ru")).format(nx.s))
-                          v.setTextViewText(R.id.next_room, "Каб. ${nx.l.room}")
-                      } else {
-                          v.setTextViewText(R.id.next_label, "Дальше")
-                          v.setTextViewText(R.id.next_name, "Уроков нет")
-                          v.setTextViewText(R.id.next_time, "")
-                          v.setTextViewText(R.id.next_room, "")
+                      val showT = target > 0
+                      v.setViewVisibility(R.id.timer, if (showT) View.VISIBLE else View.GONE)
+                      v.setViewVisibility(R.id.timer_label, if (showT) View.VISIBLE else View.GONE)
+                      if (showT) {
+                          v.setChronometerCountDown(R.id.timer, true)
+                          v.setChronometer(R.id.timer, SystemClock.elapsedRealtime() + (target - now), null, true)
                       }
-                      mgr.updateAppWidget(ids, v)
+                      v.setViewVisibility(R.id.ring, if (Cfg.b(c, "ring")) View.VISIBLE else View.GONE)
+                      v.setViewVisibility(R.id.bottom, if (Cfg.b(c, "bottom")) View.VISIBLE else View.GONE)
+                      val ic = if (Cfg.b(c, "icons")) View.VISIBLE else View.GONE
+                      v.setViewVisibility(R.id.icon1, ic); v.setViewVisibility(R.id.icon2, ic)
+          
+                      v.setTextViewText(R.id.label, label)
+                      v.setTextViewText(R.id.name, name)
+                      v.setTextViewText(R.id.timer_label, tl)
+                      v.setTextViewText(R.id.next_label, if (nxt != null) nl else "Дальше")
+                      v.setTextViewText(R.id.next_name, nxt?.n ?: "Уроков нет")
+                      v.setTextViewText(R.id.next_time, if (nxt != null) fmt(nxt.s, now) else "")
+                      v.setTextViewText(R.id.next_room, if (nxt != null && nxt.r.isNotEmpty()) "Каб. " + nxt.r else "")
+          
+                      val sizes = mapOf(R.id.label to 12f, R.id.name to 22f, R.id.timer_label to 12f, R.id.timer to 36f,
+                          R.id.next_label to 11f, R.id.next_name to 16f, R.id.next_time to 15f, R.id.next_room to 15f)
+                      for ((id, sz) in sizes) v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sz * sc)
+                      for (id in intArrayOf(R.id.name, R.id.timer, R.id.next_name, R.id.next_time)) v.setTextColor(id, tx)
+                      for (id in intArrayOf(R.id.label, R.id.timer_label, R.id.next_label, R.id.next_room)) v.setTextColor(id, sub)
+          
+                      v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(
+                          c, 1, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                      m.updateAppWidget(ids, v)
                   }
           
-                  private fun pi(ctx: Context) = PendingIntent.getBroadcast(
-                      ctx, 0, Intent(ctx, LessonWidget::class.java).setAction(TICK),
-                      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-                  )
+                  private fun pi(c: Context) = PendingIntent.getBroadcast(
+                      c, 0, Intent(c, LessonWidget::class.java).setAction(TICK),
+                      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
           
-                  fun schedule(ctx: Context) {
-                      val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                  fun schedule(c: Context) {
+                      val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
                       val now = System.currentTimeMillis()
-                      val c = slots(now).firstOrNull()
+                      val cur = slots(c, now).firstOrNull()
+                      val mid = Calendar.getInstance().apply {
+                          timeInMillis = now; add(Calendar.DAY_OF_YEAR, 1)
+                          set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                      }.timeInMillis
                       val t = when {
-                          c == null -> now + 6 * 3600_000L
-                          c.s > now -> c.s + 200
-                          else -> minOf((now / 60000 + 1) * 60000 + 300, c.e + 200)
+                          cur == null -> now + 6 * 3600_000L
+                          cur.s > now -> minOf(cur.s + 200, mid + 1000)
+                          else -> minOf((now / 60000 + 1) * 60000 + 300, cur.e + 200)
                       }
                       if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())
-                          am.setExactAndAllowWhileIdle(AlarmManager.RTC, t, pi(ctx))
+                          am.setExactAndAllowWhileIdle(AlarmManager.RTC, t, pi(c))
                       else
-                          am.setAndAllowWhileIdle(AlarmManager.RTC, t, pi(ctx))
+                          am.setAndAllowWhileIdle(AlarmManager.RTC, t, pi(c))
+                  }
+          
+                  fun cancel(c: Context) {
+                      (c.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pi(c))
                   }
               }
           
-              override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) {
-                  update(ctx); schedule(ctx)
+              override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = refresh(c)
+          
+              override fun onReceive(c: Context, i: Intent) {
+                  super.onReceive(c, i)
+                  if (i.action == TICK || i.action == Intent.ACTION_TIME_CHANGED) refresh(c)
               }
           
-              override fun onReceive(ctx: Context, intent: Intent) {
-                  super.onReceive(ctx, intent)
-                  if (intent.action == TICK || intent.action == Intent.ACTION_TIME_CHANGED) { update(ctx); schedule(ctx) }
-              }
-          
-              override fun onEnabled(ctx: Context) = schedule(ctx)
-          
-              override fun onDisabled(ctx: Context) {
-                  (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pi(ctx))
-              }
+              override fun onEnabled(c: Context) = schedule(c)
+              override fun onDisabled(c: Context) = cancel(c)
           }
           EOF_X
-          mkdir -p app/src/main/res/drawable
-          cat > app/src/main/res/drawable/bar_progress.xml <<'EOF_X'
-          <?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-              <item android:id="@android:id/background">
-                  <shape><solid android:color="#33FFFFFF" /><corners android:radius="3dp" /></shape>
-              </item>
-              <item android:id="@android:id/progress">
-                  <clip>
-                      <shape><solid android:color="#8B5CF6" /><corners android:radius="3dp" /></shape>
-                  </clip>
-              </item>
-          </layer-list>
-          EOF_X
-          mkdir -p app/src/main/res/drawable
-          cat > app/src/main/res/drawable/icon_bg.xml <<'EOF_X'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <solid android:color="#5B3FD9" />
-              <corners android:radius="14dp" />
-          </shape>
-          EOF_X
-          mkdir -p app/src/main/res/drawable
-          cat > app/src/main/res/drawable/ring_progress.xml <<'EOF_X'
-          <?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-              <item android:id="@android:id/background">
-                  <shape android:shape="ring" android:innerRadiusRatio="2.5" android:thicknessRatio="10" android:useLevel="false">
-                      <solid android:color="#33FFFFFF" />
-                  </shape>
-              </item>
-              <item android:id="@android:id/progress">
-                  <rotate android:fromDegrees="270" android:toDegrees="270" android:pivotX="50%" android:pivotY="50%">
-                      <shape android:shape="ring" android:innerRadiusRatio="2.5" android:thicknessRatio="10" android:useLevel="true">
-                          <solid android:color="#8B5CF6" />
-                      </shape>
-                  </rotate>
-              </item>
-          </layer-list>
-          EOF_X
-          mkdir -p app/src/main/res/drawable
-          cat > app/src/main/res/drawable/widget_bg.xml <<'EOF_X'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android">
-              <gradient android:angle="315" android:startColor="#2A2160" android:endColor="#0E0C1F" />
-              <corners android:radius="28dp" />
-              <stroke android:width="1dp" android:color="#443F7A" />
-          </shape>
+          mkdir -p app/src/main/java/com/example/urok
+          cat > app/src/main/java/com/example/urok/MainActivity.kt <<'EOF_X'
+          package com.example.urok
+          
+          import android.app.Activity
+          import android.content.Intent
+          import android.graphics.Bitmap
+          import android.graphics.BitmapFactory
+          import android.graphics.Typeface
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.text.InputType
+          import android.view.ViewGroup
+          import android.widget.*
+          import java.io.File
+          
+          class MainActivity : Activity() {
+              private lateinit var box: LinearLayout
+              private val ed = HashMap<String, EditText>()
+              private val sk = HashMap<String, Pair<SeekBar, Int>>()
+              private val sw = HashMap<String, Switch>()
+          
+              private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()
+          
+              private fun head(t: String) {
+                  box.addView(TextView(this).apply {
+                      text = t; textSize = 17f; setPadding(0, 40, 0, 8); setTypeface(null, Typeface.BOLD)
+                  })
+              }
+          
+              private fun field(k: String, label: String, def: String, multi: Boolean = false) {
+                  box.addView(TextView(this).apply { text = label; textSize = 13f })
+                  val e = EditText(this)
+                  e.setText(Cfg.s(this, k, def))
+                  if (multi) { e.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE; e.textSize = 13f }
+                  box.addView(e)
+                  ed[k] = e
+              }
+          
+              private fun seek(k: String, label: String, min: Int, max: Int, def: Int) {
+                  box.addView(TextView(this).apply { text = label; textSize = 13f; setPadding(0, 16, 0, 0) })
+                  val s = SeekBar(this)
+                  s.max = max - min
+                  s.progress = Cfg.i(this, k, def) - min
+                  box.addView(s)
+                  sk[k] = Pair(s, min)
+              }
+          
+              private fun swit(k: String, label: String) {
+                  val s = Switch(this)
+                  s.text = label
+                  s.isChecked = Cfg.b(this, k)
+                  s.setPadding(0, 16, 0, 16)
+                  box.addView(s)
+                  sw[k] = s
+              }
+          
+              private fun btn(t: String, a: () -> Unit) {
+                  box.addView(Button(this).apply { text = t; setOnClickListener { a() } })
+              }
+          
+              private fun save() {
+                  Cfg.edit(this) {
+                      for ((k, e) in ed) putString(k, e.text.toString().trim())
+                      for ((k, p) in sk) putInt(k, p.first.progress + p.second)
+                      for ((k, s) in sw) putBoolean(k, s.isChecked)
+                  }
+              }
+          
+              private fun theme(n: String, a: String, b: String, c: String, d: String) {
+                  ed["bg1"]?.setText(a); ed["bg2"]?.setText(b); ed["acc"]?.setText(c); ed["txt"]?.setText(d)
+              }
+          
+              override fun onCreate(s: Bundle?) {
+                  super.onCreate(s)
+                  val sv = ScrollView(this)
+                  box = LinearLayout(this)
+                  box.orientation = LinearLayout.VERTICAL
+                  box.setPadding(40, 60, 40, 80)
+                  sv.addView(box)
+                  setContentView(sv)
+          
+                  head("Настройки виджета «Уроки»")
+                  val presets = listOf(
+                      listOf("Фиолет", "#2A2160", "#0E0C1F", "#8B5CF6", "#FFFFFF"),
+                      listOf("Синий", "#0F3A6B", "#06142B", "#38BDF8", "#FFFFFF"),
+                      listOf("Зелёный", "#0F4D3A", "#04201A", "#34D399", "#FFFFFF"),
+                      listOf("Красный", "#6B1020", "#240510", "#FB7185", "#FFFFFF"),
+                      listOf("Чёрный", "#1C1C1E", "#000000", "#FFFFFF", "#FFFFFF"),
+                      listOf("Светлый", "#F4F5F7", "#DDE1E8", "#2563EB", "#111111")
+                  )
+                  val row = LinearLayout(this)
+                  for (p in presets) {
+                      row.addView(Button(this).apply {
+                          text = p[0]; setOnClickListener { theme(p[0], p[1], p[2], p[3], p[4]) }
+                      })
+                  }
+                  box.addView(HorizontalScrollView(this).apply { addView(row) })
+          
+                  field("bg1", "Фон: цвет 1 (HEX)", "#2A2160")
+                  field("bg2", "Фон: цвет 2 (HEX)", "#0E0C1F")
+                  field("acc", "Акцент: кольцо, полоса, иконки (HEX)", "#8B5CF6")
+                  field("txt", "Цвет текста (HEX)", "#FFFFFF")
+                  seek("alpha", "Прозрачность фона, %", 0, 100, 100)
+                  seek("dim", "Затемнение картинки, %", 0, 90, 40)
+                  seek("radius", "Скругление углов", 0, 100, 40)
+                  seek("size", "Размер текста, %", 70, 140, 100)
+                  swit("ring", "Кольцо с процентами")
+                  swit("bottom", "Полоса и следующий урок")
+                  swit("icons", "Иконки")
+          
+                  btn("Выбрать фоновую картинку") {
+                      startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                          addCategory(Intent.CATEGORY_OPENABLE); type = "image/*"
+                      }, 1)
+                  }
+                  btn("Убрать картинку") {
+                      File(filesDir, "bg.jpg").delete(); save(); LessonWidget.refresh(this); toast("Картинка убрана")
+                  }
+          
+                  head("Звонки")
+                  field("times", "Время уроков через ; (формат 8:00-8:45)", Cfg.DT, true)
+                  head("Расписание")
+                  field("sched", "Пн–Пт, по строке на день. Уроки через ; в формате предмет,кабинет. Пусто = нет урока.", Cfg.DS, true)
+          
+                  btn("Сохранить и обновить виджет") { save(); LessonWidget.refresh(this); toast("Готово") }
+          
+                  head("Точность и батарея")
+                  btn("Разрешить точные будильники") {
+                      try {
+                          if (Build.VERSION.SDK_INT >= 31)
+                              startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                      } catch (e: Exception) { toast("Не требуется") }
+                  }
+                  btn("Батарея: без ограничений") {
+                      try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                      catch (e: Exception) { toast("Откройте настройки приложения вручную") }
+                  }
+                  LessonWidget.refresh(this)
+              }
+          
+              override fun onActivityResult(rq: Int, rc: Int, d: Intent?) {
+                  super.onActivityResult(rq, rc, d)
+                  if (rc != RESULT_OK) return
+                  val u = d?.data ?: return
+                  try {
+                      val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                      contentResolver.openInputStream(u)?.use { BitmapFactory.decodeStream(it, null, o) }
+                      var ss = 1
+                      while (o.outWidth / ss > 1400) ss *= 2
+                      val bm = contentResolver.openInputStream(u)?.use {
+                          BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = ss })
+                      }
+                      if (bm == null) { toast("Не удалось открыть"); return }
+                      File(filesDir, "bg.jpg").outputStream().use { bm.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+                      save(); LessonWidget.refresh(this); toast("Картинка установлена")
+                  } catch (e: Exception) { toast("Ошибка картинки") }
+              }
+          }
           EOF_X
           mkdir -p app/src/main/res/layout
           cat > app/src/main/res/layout/widget.xml <<'EOF_X'
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/root"
               android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="@drawable/widget_bg"
-              android:orientation="vertical"
-              android:padding="16dp">
+              android:layout_height="match_parent">
           
-              <LinearLayout
-                  android:layout_width="match_parent"
-                  android:layout_height="0dp"
-                  android:layout_weight="1"
-                  android:gravity="center_vertical"
-                  android:orientation="horizontal">
+              <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent"
+                  android:scaleType="centerCrop" />
           
-                  <TextView
-                      android:layout_width="52dp"
-                      android:layout_height="52dp"
-                      android:background="@drawable/icon_bg"
-                      android:gravity="center"
-                      android:text="📖"
-                      android:textSize="24sp" />
+              <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                  android:orientation="vertical" android:padding="16dp">
           
-                  <LinearLayout
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_marginStart="12dp"
-                      android:layout_weight="1"
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                      android:gravity="center_vertical" android:orientation="horizontal">
+                      <ImageView android:id="@+id/icon1" android:layout_width="52dp" android:layout_height="52dp" />
+                      <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                          android:layout_marginStart="12dp" android:orientation="vertical">
+                          <TextView android:id="@+id/label" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                          <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                              android:maxLines="1" android:textStyle="bold" />
+                          <TextView android:id="@+id/timer_label" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                          <Chronometer android:id="@+id/timer" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                              android:textStyle="bold" />
+                      </LinearLayout>
+                      <ImageView android:id="@+id/ring" android:layout_width="72dp" android:layout_height="72dp" />
+                  </LinearLayout>
+          
+                  <LinearLayout android:id="@+id/bottom" android:layout_width="match_parent" android:layout_height="wrap_content"
                       android:orientation="vertical">
-          
-                      <TextView android:id="@+id/label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                          android:textColor="#A9A4D6" android:textSize="12sp" />
-                      <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
-                          android:maxLines="1" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
-                      <TextView android:id="@+id/timer_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                          android:textColor="#A9A4D6" android:textSize="12sp" />
-                      <Chronometer android:id="@+id/timer" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                          android:textColor="#FFFFFF" android:textSize="36sp" android:textStyle="bold" />
+                      <ImageView android:id="@+id/bar" android:layout_width="match_parent" android:layout_height="8dp"
+                          android:layout_marginTop="8dp" android:scaleType="fitXY" />
+                      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:layout_marginTop="10dp" android:gravity="center_vertical" android:orientation="horizontal">
+                          <ImageView android:id="@+id/icon2" android:layout_width="34dp" android:layout_height="34dp" />
+                          <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                              android:layout_marginStart="10dp" android:orientation="vertical">
+                              <TextView android:id="@+id/next_label" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                              <TextView android:id="@+id/next_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                                  android:maxLines="1" android:textStyle="bold" />
+                          </LinearLayout>
+                          <TextView android:id="@+id/next_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                              android:layout_marginStart="8dp" />
+                          <TextView android:id="@+id/next_room" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                              android:layout_marginStart="10dp" />
+                      </LinearLayout>
                   </LinearLayout>
-          
-                  <FrameLayout android:layout_width="72dp" android:layout_height="72dp">
-                      <ProgressBar
-                          android:id="@+id/ring"
-                          style="?android:attr/progressBarStyleHorizontal"
-                          android:layout_width="match_parent"
-                          android:layout_height="match_parent"
-                          android:indeterminate="false"
-                          android:max="100"
-                          android:progressDrawable="@drawable/ring_progress" />
-                      <TextView android:id="@+id/percent" android:layout_width="match_parent" android:layout_height="match_parent"
-                          android:gravity="center" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
-                  </FrameLayout>
               </LinearLayout>
-          
-              <ProgressBar
-                  android:id="@+id/bar"
-                  style="?android:attr/progressBarStyleHorizontal"
-                  android:layout_width="match_parent"
-                  android:layout_height="6dp"
-                  android:layout_marginTop="8dp"
-                  android:indeterminate="false"
-                  android:max="100"
-                  android:progressDrawable="@drawable/bar_progress" />
-          
-              <LinearLayout
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_marginTop="10dp"
-                  android:gravity="center_vertical"
-                  android:orientation="horizontal">
-          
-                  <TextView
-                      android:layout_width="34dp" android:layout_height="34dp"
-                      android:background="@drawable/icon_bg" android:gravity="center"
-                      android:text="📅" android:textSize="16sp" />
-          
-                  <LinearLayout
-                      android:layout_width="0dp" android:layout_height="wrap_content"
-                      android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
-                      <TextView android:id="@+id/next_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                          android:textColor="#A9A4D6" android:textSize="11sp" />
-                      <TextView android:id="@+id/next_name" android:layout_width="match_parent" android:layout_height="wrap_content"
-                          android:maxLines="1" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
-                  </LinearLayout>
-          
-                  <TextView android:id="@+id/next_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                      android:layout_marginStart="8dp" android:textColor="#FFFFFF" android:textSize="15sp" />
-                  <TextView android:id="@+id/next_room" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                      android:layout_marginStart="10dp" android:textColor="#CFC9FF" android:textSize="15sp" />
-              </LinearLayout>
-          </LinearLayout>
+          </FrameLayout>
           EOF_X
           mkdir -p app/src/main/res/xml
           cat > app/src/main/res/xml/widget_info.xml <<'EOF_X'
