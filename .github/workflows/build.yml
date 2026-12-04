@@ -118,10 +118,20 @@ jobs:
           
               fun auto(c: Context): Boolean = mode(c) != "manual"
           
-              private fun night(c: Context): Boolean = when (s(c, "tone", "auto")) {
+              private fun uiNight(c: Context): Boolean =
+                  (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+          
+              private fun wallDark(c: Context): Boolean? {
+                  if (Build.VERSION.SDK_INT < 27) return null
+                  val wc = try { WallpaperManager.getInstance(c).getWallpaperColors(WallpaperManager.FLAG_SYSTEM) } catch (e: Exception) { null } ?: return null
+                  val x = wc.primaryColor.toArgb()
+                  return 0.299 * Color.red(x) + 0.587 * Color.green(x) + 0.114 * Color.blue(x) < 150
+              }
+          
+              fun night(c: Context): Boolean = when (s(c, "tone", "auto")) {
                   "dark" -> true
                   "light" -> false
-                  else -> (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                  else -> if (mode(c) == "glass") (wallDark(c) ?: uiNight(c)) else uiNight(c)
               }
           
               private fun hsv(h: Float, s: Float, v: Float) = Color.HSVToColor(floatArrayOf(h, s.coerceIn(0f, 1f), v.coerceIn(0f, 1f)))
@@ -148,7 +158,7 @@ jobs:
           
               fun col(c: Context, k: String, d: String): Int {
                   val m = mode(c)
-                  if (m == "wall") wallCol(c, k)?.let { return it }
+                  if (m == "wall" || m == "glass") wallCol(c, k)?.let { return it }
                   if (m == "sys" && Build.VERSION.SDK_INT >= 31) {
                       val n = night(c)
                       val id = when (k) {
@@ -177,6 +187,13 @@ jobs:
                   val r = Cfg.i(c, "radius", 40) * 1.2f
                   val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
                   cv.clipPath(Path().apply { addRoundRect(rect, r, r, Path.Direction.CW) })
+                  if (Cfg.mode(c) == "glass") {
+                      val g = Cfg.i(c, "glass", 30) * 255 / 100
+                      val q = Paint(Paint.ANTI_ALIAS_FLAG)
+                      q.color = if (Cfg.night(c)) Color.argb(g, 0, 0, 0) else Color.argb(g, 255, 255, 255)
+                      cv.drawRect(rect, q)
+                      return b
+                  }
                   val a = Cfg.i(c, "alpha", 100) * 255 / 100
                   val p = Paint(Paint.ANTI_ALIAS_FLAG)
                   p.alpha = a
@@ -588,6 +605,7 @@ jobs:
                   content.addView(label("Откуда брать цвета", 14f, true))
                   val modes = ArrayList<View>()
                   modes.add(chip("Свои", Cfg.mode(this) == "manual") { put("mode", "manual"); showTab(); redraw() })
+                  modes.add(chip("Прозрачный", Cfg.mode(this) == "glass") { put("mode", "glass"); showTab(); redraw() })
                   if (Build.VERSION.SDK_INT >= 27)
                       modes.add(chip("По обоям", Cfg.mode(this) == "wall") { put("mode", "wall"); showTab(); redraw() })
                   if (Build.VERSION.SDK_INT >= 31)
@@ -599,7 +617,11 @@ jobs:
                       content.addView(hscroll(listOf("auto" to "Как в телефоне", "dark" to "Тёмная", "light" to "Светлая").map { (k, t) ->
                           chip(t, tn == k) { put("tone", k); showTab(); redraw() }
                       }))
-                      content.addView(label("Цвета берутся из обоев главного экрана и обновляются сами. Если не нравятся, выбери другую тему или «Свои».", 12f))
+                      if (Cfg.mode(this) == "glass") {
+                          seek("glass", "Подложка под текст, %", 0, 90, 30)
+                          content.addView(label("Виджет прозрачный: сквозь него видны настоящие обои. Подложка помогает читать текст. Цвет текста подбирается по обоям.", 12f))
+                      }
+                      content.addView(label("Цвета акцента берутся из обоев главного экрана и обновляются сами. Если не нравятся, выбери другую тему или «Свои».", 12f))
                   } else {
                   content.addView(label("Готовые темы", 14f, true))
                   val presets = listOf(
@@ -722,11 +744,17 @@ jobs:
                   root.setBackgroundColor(Color.parseColor("#F2F2F7"))
                   root.fitsSystemWindows = true
                   preview = FrameLayout(this)
+                  val outer = FrameLayout(this)
+                  outer.setBackgroundColor(Color.parseColor("#2C2C34"))
+                  val wall = ImageView(this)
+                  wall.scaleType = ImageView.ScaleType.CENTER_CROP
+                  try { wall.setImageDrawable(android.app.WallpaperManager.getInstance(this).drawable) } catch (e: Exception) { }
+                  outer.addView(wall, FrameLayout.LayoutParams(MATCH, MATCH))
                   val box = FrameLayout(this)
-                  box.setBackgroundColor(Color.parseColor("#2C2C34"))
                   box.setPadding(dp(14), dp(14), dp(14), dp(14))
                   box.addView(preview, FrameLayout.LayoutParams(MATCH, dp(165)))
-                  root.addView(box, LinearLayout.LayoutParams(MATCH, WRAP))
+                  outer.addView(box, FrameLayout.LayoutParams(MATCH, MATCH))
+                  root.addView(outer, LinearLayout.LayoutParams(MATCH, dp(193)))
                   tabs = LinearLayout(this)
                   tabs.setPadding(dp(14), dp(12), dp(14), dp(4))
                   root.addView(tabs)
