@@ -67,6 +67,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
               <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
               <application android:allowBackup="true" android:label="Уроки">
                   <activity android:name=".MainActivity" android:exported="true">
@@ -80,7 +82,7 @@ jobs:
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                           <action android:name="com.example.urok.TICK" />
                           <action android:name="android.intent.action.TIME_SET" />
-                          <action android:name="android.intent.action.WALLPAPER_CHANGED" />
+                          <action android:name="android.intent.action.BOOT_COMPLETED" />
                       </intent-filter>
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
                   </receiver>
@@ -113,65 +115,10 @@ jobs:
               fun s(c: Context, k: String, d: String): String = p(c).getString(k, d) ?: d
               fun i(c: Context, k: String, d: Int): Int = p(c).getInt(k, d)
               fun b(c: Context, k: String): Boolean = p(c).getBoolean(k, true)
-              fun mode(c: Context): String =
-                  p(c).getString("mode", if (p(c).getBoolean("auto", false)) "sys" else "manual") ?: "manual"
+              fun n(c: Context): Boolean = p(c).getBoolean("notif", false)
           
-              fun auto(c: Context): Boolean = mode(c) != "manual"
-          
-              private fun uiNight(c: Context): Boolean =
-                  (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-          
-              private fun wallDark(c: Context): Boolean? {
-                  if (Build.VERSION.SDK_INT < 27) return null
-                  val wc = try { WallpaperManager.getInstance(c).getWallpaperColors(WallpaperManager.FLAG_SYSTEM) } catch (e: Exception) { null } ?: return null
-                  val x = wc.primaryColor.toArgb()
-                  return 0.299 * Color.red(x) + 0.587 * Color.green(x) + 0.114 * Color.blue(x) < 150
-              }
-          
-              fun night(c: Context): Boolean = when (s(c, "tone", "auto")) {
-                  "dark" -> true
-                  "light" -> false
-                  else -> if (mode(c) == "glass") (wallDark(c) ?: uiNight(c)) else uiNight(c)
-              }
-          
-              private fun hsv(h: Float, s: Float, v: Float) = Color.HSVToColor(floatArrayOf(h, s.coerceIn(0f, 1f), v.coerceIn(0f, 1f)))
-          
-              private fun wallCol(c: Context, k: String): Int? {
-                  if (Build.VERSION.SDK_INT < 27) return null
-                  val wc = try { WallpaperManager.getInstance(c).getWallpaperColors(WallpaperManager.FLAG_SYSTEM) } catch (e: Exception) { null } ?: return null
-                  val a = FloatArray(3)
-                  val b = FloatArray(3)
-                  Color.colorToHSV(wc.primaryColor.toArgb(), a)
-                  Color.colorToHSV((wc.secondaryColor ?: wc.primaryColor).toArgb(), b)
-                  val n = night(c)
-                  val gray = a[1] < 0.12f && b[1] < 0.12f
-                  val s1 = if (a[1] < 0.12f) a[1] else a[1].coerceIn(0.35f, 0.85f)
-                  return when (k) {
-                      "bg1" -> if (n) hsv(a[0], s1, 0.32f) else hsv(a[0], s1 * 0.30f, 0.97f)
-                      "bg2" -> if (n) hsv(a[0], s1, 0.12f) else hsv(a[0], s1 * 0.45f, 0.86f)
-                      "acc" -> if (gray) (if (n) Color.WHITE else Color.parseColor("#3A3A3C"))
-                               else hsv(b[0], maxOf(b[1], 0.55f), if (n) 0.95f else 0.70f)
-                      "txt" -> if (n) Color.WHITE else Color.parseColor("#1C1C1E")
-                      else -> null
-                  }
-              }
-          
-              fun col(c: Context, k: String, d: String): Int {
-                  val m = mode(c)
-                  if (m == "wall" || m == "glass") wallCol(c, k)?.let { return it }
-                  if (m == "sys" && Build.VERSION.SDK_INT >= 31) {
-                      val n = night(c)
-                      val id = when (k) {
-                          "bg1" -> if (n) android.R.color.system_accent2_800 else android.R.color.system_accent2_100
-                          "bg2" -> if (n) android.R.color.system_neutral1_900 else android.R.color.system_accent1_50
-                          "acc" -> if (n) android.R.color.system_accent1_300 else android.R.color.system_accent1_600
-                          "txt" -> if (n) android.R.color.system_accent1_50 else android.R.color.system_neutral1_900
-                          else -> 0
-                      }
-                      if (id != 0) return c.getColor(id)
-                  }
-                  return try { Color.parseColor(s(c, k, d)) } catch (e: Exception) { Color.parseColor(d) }
-              }
+              fun col(c: Context, k: String, d: String): Int =
+                  try { Color.parseColor(s(c, k, d)) } catch (e: Exception) { Color.parseColor(d) }
           
               fun edit(c: Context, f: SharedPreferences.Editor.() -> Unit) { p(c).edit().apply(f).apply() }
           }
@@ -187,13 +134,6 @@ jobs:
                   val r = Cfg.i(c, "radius", 40) * 1.2f
                   val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
                   cv.clipPath(Path().apply { addRoundRect(rect, r, r, Path.Direction.CW) })
-                  if (Cfg.mode(c) == "glass") {
-                      val g = Cfg.i(c, "glass", 30) * 255 / 100
-                      val q = Paint(Paint.ANTI_ALIAS_FLAG)
-                      q.color = if (Cfg.night(c)) Color.argb(g, 0, 0, 0) else Color.argb(g, 255, 255, 255)
-                      cv.drawRect(rect, q)
-                      return b
-                  }
                   val a = Cfg.i(c, "alpha", 100) * 255 / 100
                   val p = Paint(Paint.ANTI_ALIAS_FLAG)
                   p.alpha = a
@@ -260,6 +200,7 @@ jobs:
                   cv.drawRoundRect(RectF(0f, 0f, s.toFloat(), s.toFloat()), 30f, 30f, p)
                   val t = Paint(Paint.ANTI_ALIAS_FLAG)
                   t.textSize = 64f
+                  while (t.measureText(e) > s * 0.8f && t.textSize > 20f) t.textSize -= 4f
                   t.textAlign = Paint.Align.CENTER
                   cv.drawText(e, s / 2f, s / 2f - (t.ascent() + t.descent()) / 2, t)
                   return b
@@ -271,12 +212,16 @@ jobs:
           package com.example.urok
           
           import android.app.AlarmManager
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
           import android.app.PendingIntent
           import android.appwidget.AppWidgetManager
           import android.appwidget.AppWidgetProvider
           import android.content.ComponentName
           import android.content.Context
           import android.content.Intent
+          import android.content.pm.PackageManager
           import android.os.Build
           import android.os.SystemClock
           import android.util.TypedValue
@@ -345,7 +290,55 @@ jobs:
                       return if (same(ms, now)) t else DN[dayIdx(d)] + " " + t
                   }
           
-                  fun refresh(c: Context) { update(c); schedule(c) }
+                  fun refresh(c: Context) { update(c); notif(c); schedule(c) }
+          
+                  fun notif(c: Context) {
+                      val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                      if (!Cfg.n(c)) { nm.cancel(1); return }
+                      if (Build.VERSION.SDK_INT >= 33 &&
+                          c.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) return
+                      val ch = NotificationChannel("lesson", "Текущий урок", NotificationManager.IMPORTANCE_LOW)
+                      ch.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                      ch.setShowBadge(false)
+                      nm.createNotificationChannel(ch)
+                      val now = System.currentTimeMillis()
+                      val sl = slots(c, now)
+                      val cur = sl.firstOrNull()
+                      var title = "Уроков нет"
+                      var text = ""
+                      var target = 0L
+                      if (cur != null) {
+                          val room = if (cur.r.isNotEmpty()) " · каб. " + cur.r else ""
+                          if (cur.s <= now) {
+                              title = cur.n + room
+                              target = cur.e
+                              val nx = sl.getOrNull(1)
+                              text = if (nx != null) "Идёт урок. Дальше: " + nx.n + " в " + fmt(nx.s, now) else "Идёт последний урок"
+                          } else if (same(cur.s, now)) {
+                              val day0 = Calendar.getInstance().apply {
+                                  timeInMillis = now; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+                                  set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                              }.timeInMillis
+                              val first = slots(c, day0).firstOrNull { same(it.s, now) }
+                              title = if (first != null && first.s == cur.s) "До уроков" else "Перемена"
+                              text = "Следующий урок: " + cur.n + room + " в " + fmt(cur.s, now)
+                              target = cur.s
+                          } else {
+                              title = if (hasToday(c, now)) "Уроки окончены" else "Выходной"
+                              text = "Следующий урок: " + fmt(cur.s, now) + " " + cur.n + room
+                          }
+                      }
+                      val b = Notification.Builder(c, "lesson")
+                          .setSmallIcon(android.R.drawable.ic_menu_my_calendar)
+                          .setContentTitle(title).setContentText(text)
+                          .setOngoing(true).setOnlyAlertOnce(true)
+                          .setVisibility(Notification.VISIBILITY_PUBLIC)
+                          .setContentIntent(PendingIntent.getActivity(
+                              c, 2, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+                      if (target > 0) b.setWhen(target).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+                      else b.setShowWhen(false)
+                      nm.notify(1, b.build())
+                  }
           
                   fun update(c: Context) {
                       val m = AppWidgetManager.getInstance(c)
@@ -395,8 +388,8 @@ jobs:
                       }
           
                       v.setImageViewBitmap(R.id.bg, Draw.bg(c))
-                      v.setImageViewBitmap(R.id.icon1, Draw.icon("📖", acc))
-                      v.setImageViewBitmap(R.id.icon2, Draw.icon("📅", acc))
+                      v.setImageViewBitmap(R.id.icon1, Draw.icon(Cfg.s(c, "emo1", "📖"), acc))
+                      v.setImageViewBitmap(R.id.icon2, Draw.icon(Cfg.s(c, "emo2", "📅"), acc))
                       v.setImageViewBitmap(R.id.ring, Draw.ring(pct, rt, acc, tx))
                       v.setImageViewBitmap(R.id.bar, Draw.bar(pct, acc, tx))
           
@@ -436,6 +429,8 @@ jobs:
                       PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
           
                   fun schedule(c: Context) {
+                      val ids = AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, LessonWidget::class.java))
+                      if (ids.isEmpty() && !Cfg.n(c)) return
                       val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
                       val now = System.currentTimeMillis()
                       val cur = slots(c, now).firstOrNull()
@@ -463,11 +458,11 @@ jobs:
           
               override fun onReceive(c: Context, i: Intent) {
                   super.onReceive(c, i)
-                  if (i.action == TICK || i.action == Intent.ACTION_TIME_CHANGED || i.action == "android.intent.action.WALLPAPER_CHANGED") refresh(c)
+                  if (i.action == TICK || i.action == Intent.ACTION_TIME_CHANGED || i.action == Intent.ACTION_BOOT_COMPLETED) refresh(c)
               }
           
               override fun onEnabled(c: Context) = schedule(c)
-              override fun onDisabled(c: Context) = cancel(c)
+              override fun onDisabled(c: Context) { if (!Cfg.n(c)) cancel(c) }
           }
           EOF_X
           mkdir -p app/src/main/java/com/example/urok
@@ -601,28 +596,19 @@ jobs:
                   content.addView(Button(this).apply { text = t; isAllCaps = false; setOnClickListener { a() } })
               }
           
+              private fun emoRow(k: String, title: String, def: String, opts: List<String>) {
+                  content.addView(label(title, 14f, true))
+                  val e = EditText(this)
+                  e.setText(Cfg.s(this, k, def)); e.textSize = 22f; e.setSingleLine(); e.setTextColor(ink)
+                  e.hint = "Свой смайлик"
+                  content.addView(hscroll(opts.map { o ->
+                      chip(o, false) { e.setText(o) }.apply { textSize = 22f }
+                  }))
+                  e.onChange { v -> if (v.trim().isNotEmpty()) { put(k, v.trim()); redraw() } }
+                  content.addView(e)
+              }
+          
               private fun look() {
-                  content.addView(label("Откуда брать цвета", 14f, true))
-                  val modes = ArrayList<View>()
-                  modes.add(chip("Свои", Cfg.mode(this) == "manual") { put("mode", "manual"); showTab(); redraw() })
-                  modes.add(chip("Прозрачный", Cfg.mode(this) == "glass") { put("mode", "glass"); showTab(); redraw() })
-                  if (Build.VERSION.SDK_INT >= 27)
-                      modes.add(chip("По обоям", Cfg.mode(this) == "wall") { put("mode", "wall"); showTab(); redraw() })
-                  if (Build.VERSION.SDK_INT >= 31)
-                      modes.add(chip("Material You", Cfg.mode(this) == "sys") { put("mode", "sys"); showTab(); redraw() })
-                  content.addView(hscroll(modes))
-                  if (Cfg.auto(this)) {
-                      content.addView(label("Тема", 14f, true))
-                      val tn = Cfg.s(this, "tone", "auto")
-                      content.addView(hscroll(listOf("auto" to "Как в телефоне", "dark" to "Тёмная", "light" to "Светлая").map { (k, t) ->
-                          chip(t, tn == k) { put("tone", k); showTab(); redraw() }
-                      }))
-                      if (Cfg.mode(this) == "glass") {
-                          seek("glass", "Подложка под текст, %", 0, 90, 30)
-                          content.addView(label("Виджет прозрачный: сквозь него видны настоящие обои. Подложка помогает читать текст. Цвет текста подбирается по обоям.", 12f))
-                      }
-                      content.addView(label("Цвета акцента берутся из обоев главного экрана и обновляются сами. Если не нравятся, выбери другую тему или «Свои».", 12f))
-                  } else {
                   content.addView(label("Готовые темы", 14f, true))
                   val presets = listOf(
                       listOf("Фиолет", "#2A2160", "#0E0C1F", "#8B5CF6", "#FFFFFF"),
@@ -640,7 +626,6 @@ jobs:
                   colorRow("bg2", "Цвет фона 2", "#0E0C1F")
                   colorRow("acc", "Цвет акцента (кольцо, полоса, иконки)", "#8B5CF6")
                   colorRow("txt", "Цвет текста", "#FFFFFF")
-                  }
                   content.addView(label("Фоновая картинка", 14f, true))
                   btn("Выбрать картинку из галереи") {
                       startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -656,6 +641,10 @@ jobs:
                   swit("ring", "Кольцо с процентами")
                   swit("bottom", "Полоса и следующий урок")
                   swit("icons", "Иконки")
+                  content.addView(label("Смайлики", 14f, true))
+                  content.addView(label("Нажми на смайлик или вставь свой с клавиатуры.", 12f))
+                  emoRow("emo1", "Текущий урок", "📖", listOf("📖", "📚", "✏️", "🎓", "🧠", "⏰", "🔔", "🔥", "💡", "🎒"))
+                  emoRow("emo2", "Следующий урок", "📅", listOf("📅", "➡️", "⏭️", "🗓️", "⌛", "🍎", "🚀", "⭐", "👀", "🏫"))
               }
           
               private fun clean(s: String) = s.replace(";", "").replace(",", "").replace("\n", " ").trim()
@@ -722,6 +711,17 @@ jobs:
                       try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                       catch (e: Exception) { toast("Откройте настройки приложения вручную") }
                   }
+                  content.addView(label("Экран блокировки", 14f, true))
+                  val sn = Switch(this)
+                  sn.text = "Урок в уведомлении (видно на экране блокировки)"; sn.textSize = 15f; sn.setTextColor(ink)
+                  sn.isChecked = Cfg.n(this); sn.setPadding(0, dp(10), 0, dp(10))
+                  sn.setOnCheckedChangeListener { _, c ->
+                      Cfg.edit(this) { putBoolean("notif", c) }
+                      if (c && Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 2)
+                      redraw()
+                  }
+                  content.addView(sn)
+                  content.addView(label("Если на экране блокировки не видно: Настройки → Уведомления → Экран блокировки → показывать содержимое.", 12f))
                   content.addView(label("Сброс", 14f, true))
                   btn("Сбросить всё к стандартному") {
                       Cfg.edit(this) { clear() }; File(filesDir, "bg.jpg").delete(); showTab(); redraw(); toast("Сброшено")
@@ -744,17 +744,11 @@ jobs:
                   root.setBackgroundColor(Color.parseColor("#F2F2F7"))
                   root.fitsSystemWindows = true
                   preview = FrameLayout(this)
-                  val outer = FrameLayout(this)
-                  outer.setBackgroundColor(Color.parseColor("#2C2C34"))
-                  val wall = ImageView(this)
-                  wall.scaleType = ImageView.ScaleType.CENTER_CROP
-                  try { wall.setImageDrawable(android.app.WallpaperManager.getInstance(this).drawable) } catch (e: Exception) { }
-                  outer.addView(wall, FrameLayout.LayoutParams(MATCH, MATCH))
                   val box = FrameLayout(this)
+                  box.setBackgroundColor(Color.parseColor("#2C2C34"))
                   box.setPadding(dp(14), dp(14), dp(14), dp(14))
                   box.addView(preview, FrameLayout.LayoutParams(MATCH, dp(165)))
-                  outer.addView(box, FrameLayout.LayoutParams(MATCH, MATCH))
-                  root.addView(outer, LinearLayout.LayoutParams(MATCH, dp(193)))
+                  root.addView(box, LinearLayout.LayoutParams(MATCH, WRAP))
                   tabs = LinearLayout(this)
                   tabs.setPadding(dp(14), dp(12), dp(14), dp(4))
                   root.addView(tabs)
@@ -770,6 +764,11 @@ jobs:
               }
           
               override fun onResume() { super.onResume(); redraw() }
+          
+              override fun onRequestPermissionsResult(rq: Int, p: Array<out String>, r: IntArray) {
+                  super.onRequestPermissionsResult(rq, p, r)
+                  redraw()
+              }
           
               override fun onActivityResult(rq: Int, rc: Int, d: Intent?) {
                   super.onActivityResult(rq, rc, d)
@@ -852,7 +851,7 @@ jobs:
               android:updatePeriodMillis="1800000"
               android:initialLayout="@layout/widget"
               android:resizeMode="horizontal|vertical"
-              android:widgetCategory="home_screen" />
+              android:widgetCategory="home_screen|keyguard" />
           EOF_X
       - name: Build
         run: gradle assembleDebug --no-daemon
