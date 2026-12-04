@@ -91,6 +91,7 @@ jobs:
           cat > app/src/main/java/com/example/urok/Core.kt <<'EOF_X'
           package com.example.urok
           
+          import android.app.WallpaperManager
           import android.content.Context
           import android.content.SharedPreferences
           import android.content.res.Configuration
@@ -112,22 +113,56 @@ jobs:
               fun s(c: Context, k: String, d: String): String = p(c).getString(k, d) ?: d
               fun i(c: Context, k: String, d: Int): Int = p(c).getInt(k, d)
               fun b(c: Context, k: String): Boolean = p(c).getBoolean(k, true)
-              fun auto(c: Context): Boolean = Build.VERSION.SDK_INT >= 31 && p(c).getBoolean("auto", false)
+              fun mode(c: Context): String =
+                  p(c).getString("mode", if (p(c).getBoolean("auto", false)) "sys" else "manual") ?: "manual"
+          
+              fun auto(c: Context): Boolean = mode(c) != "manual"
+          
+              private fun night(c: Context): Boolean = when (s(c, "tone", "auto")) {
+                  "dark" -> true
+                  "light" -> false
+                  else -> (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+              }
+          
+              private fun hsv(h: Float, s: Float, v: Float) = Color.HSVToColor(floatArrayOf(h, s.coerceIn(0f, 1f), v.coerceIn(0f, 1f)))
+          
+              private fun wallCol(c: Context, k: String): Int? {
+                  if (Build.VERSION.SDK_INT < 27) return null
+                  val wc = try { WallpaperManager.getInstance(c).getWallpaperColors(WallpaperManager.FLAG_SYSTEM) } catch (e: Exception) { null } ?: return null
+                  val a = FloatArray(3)
+                  val b = FloatArray(3)
+                  Color.colorToHSV(wc.primaryColor.toArgb(), a)
+                  Color.colorToHSV((wc.secondaryColor ?: wc.primaryColor).toArgb(), b)
+                  val n = night(c)
+                  val gray = a[1] < 0.12f && b[1] < 0.12f
+                  val s1 = if (a[1] < 0.12f) a[1] else a[1].coerceIn(0.35f, 0.85f)
+                  return when (k) {
+                      "bg1" -> if (n) hsv(a[0], s1, 0.32f) else hsv(a[0], s1 * 0.30f, 0.97f)
+                      "bg2" -> if (n) hsv(a[0], s1, 0.12f) else hsv(a[0], s1 * 0.45f, 0.86f)
+                      "acc" -> if (gray) (if (n) Color.WHITE else Color.parseColor("#3A3A3C"))
+                               else hsv(b[0], maxOf(b[1], 0.55f), if (n) 0.95f else 0.70f)
+                      "txt" -> if (n) Color.WHITE else Color.parseColor("#1C1C1E")
+                      else -> null
+                  }
+              }
           
               fun col(c: Context, k: String, d: String): Int {
-                  if (auto(c)) {
-                      val night = (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                  val m = mode(c)
+                  if (m == "wall") wallCol(c, k)?.let { return it }
+                  if (m == "sys" && Build.VERSION.SDK_INT >= 31) {
+                      val n = night(c)
                       val id = when (k) {
-                          "bg1" -> if (night) android.R.color.system_accent2_800 else android.R.color.system_accent2_100
-                          "bg2" -> if (night) android.R.color.system_neutral1_900 else android.R.color.system_accent1_50
-                          "acc" -> if (night) android.R.color.system_accent1_300 else android.R.color.system_accent1_600
-                          "txt" -> if (night) android.R.color.system_accent1_50 else android.R.color.system_neutral1_900
+                          "bg1" -> if (n) android.R.color.system_accent2_800 else android.R.color.system_accent2_100
+                          "bg2" -> if (n) android.R.color.system_neutral1_900 else android.R.color.system_accent1_50
+                          "acc" -> if (n) android.R.color.system_accent1_300 else android.R.color.system_accent1_600
+                          "txt" -> if (n) android.R.color.system_accent1_50 else android.R.color.system_neutral1_900
                           else -> 0
                       }
                       if (id != 0) return c.getColor(id)
                   }
                   return try { Color.parseColor(s(c, k, d)) } catch (e: Exception) { Color.parseColor(d) }
               }
+          
               fun edit(c: Context, f: SharedPreferences.Editor.() -> Unit) { p(c).edit().apply(f).apply() }
           }
           
@@ -550,15 +585,21 @@ jobs:
               }
           
               private fun look() {
-                  if (Build.VERSION.SDK_INT >= 31) {
-                      val sa = Switch(this)
-                      sa.text = "Подстраивать цвета под обои телефона"; sa.textSize = 15f; sa.setTextColor(ink)
-                      sa.isChecked = Cfg.auto(this); sa.setPadding(0, dp(10), 0, dp(10))
-                      sa.setOnCheckedChangeListener { _, c -> Cfg.edit(this) { putBoolean("auto", c) }; showTab(); redraw() }
-                      content.addView(sa)
-                  } else content.addView(label("Автоподбор под обои работает на Android 12 и новее", 12f))
+                  content.addView(label("Откуда брать цвета", 14f, true))
+                  val modes = ArrayList<View>()
+                  modes.add(chip("Свои", Cfg.mode(this) == "manual") { put("mode", "manual"); showTab(); redraw() })
+                  if (Build.VERSION.SDK_INT >= 27)
+                      modes.add(chip("По обоям", Cfg.mode(this) == "wall") { put("mode", "wall"); showTab(); redraw() })
+                  if (Build.VERSION.SDK_INT >= 31)
+                      modes.add(chip("Material You", Cfg.mode(this) == "sys") { put("mode", "sys"); showTab(); redraw() })
+                  content.addView(hscroll(modes))
                   if (Cfg.auto(this)) {
-                      content.addView(label("Цвета берутся из обоев и из тёмной или светлой темы телефона и меняются сами.", 12f))
+                      content.addView(label("Тема", 14f, true))
+                      val tn = Cfg.s(this, "tone", "auto")
+                      content.addView(hscroll(listOf("auto" to "Как в телефоне", "dark" to "Тёмная", "light" to "Светлая").map { (k, t) ->
+                          chip(t, tn == k) { put("tone", k); showTab(); redraw() }
+                      }))
+                      content.addView(label("Цвета берутся из обоев главного экрана и обновляются сами. Если не нравятся, выбери другую тему или «Свои».", 12f))
                   } else {
                   content.addView(label("Готовые темы", 14f, true))
                   val presets = listOf(
