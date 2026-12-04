@@ -43,8 +43,8 @@ jobs:
                   applicationId = "com.example.urok"
                   minSdk = 26
                   targetSdk = 34
-                  versionCode = 2
-                  versionName = "2.0"
+                  versionCode = 3
+                  versionName = "3.0"
               }
               signingConfigs {
                   getByName("debug") {
@@ -241,7 +241,7 @@ jobs:
                   private fun dayIdx(d: Calendar) = (d.get(Calendar.DAY_OF_WEEK) + 5) % 7
           
                   fun slots(c: Context, now: Long): List<Slot> {
-                      val tm = Cfg.s(c, "times", Cfg.DT).split(";").mapNotNull { t ->
+                      val tm = Cfg.s(c, "times", Cfg.DT).split(";").map { t ->
                           TRE.find(t)?.groupValues?.drop(1)?.map { it.toInt() }
                       }
                       val days = Cfg.s(c, "sched", Cfg.DS).split("\n")
@@ -282,6 +282,10 @@ jobs:
                       val m = AppWidgetManager.getInstance(c)
                       val ids = m.getAppWidgetIds(ComponentName(c, LessonWidget::class.java))
                       if (ids.isEmpty()) return
+                      m.updateAppWidget(ids, build(c))
+                  }
+          
+                  fun build(c: Context): RemoteViews {
                       val now = System.currentTimeMillis()
                       val sl = slots(c, now)
                       val v = RemoteViews(c.packageName, R.layout.widget)
@@ -348,7 +352,7 @@ jobs:
           
                       v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(
                           c, 1, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-                      m.updateAppWidget(ids, v)
+                      return v
                   }
           
                   private fun pi(c: Context) = PendingIntent.getBroadcast(
@@ -398,140 +402,270 @@ jobs:
           import android.content.Intent
           import android.graphics.Bitmap
           import android.graphics.BitmapFactory
+          import android.graphics.Color
           import android.graphics.Typeface
+          import android.graphics.drawable.GradientDrawable
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
           import android.provider.Settings
-          import android.text.InputType
+          import android.text.Editable
+          import android.text.TextWatcher
+          import android.view.Gravity
+          import android.view.View
           import android.view.ViewGroup
           import android.widget.*
           import java.io.File
           
+          private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+          private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+          
+          private fun EditText.onChange(f: (String) -> Unit) {
+              addTextChangedListener(object : TextWatcher {
+                  override fun afterTextChanged(s: Editable?) { f(s.toString()) }
+                  override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                  override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+              })
+          }
+          
           class MainActivity : Activity() {
-              private lateinit var box: LinearLayout
-              private val ed = HashMap<String, EditText>()
-              private val sk = HashMap<String, Pair<SeekBar, Int>>()
-              private val sw = HashMap<String, Switch>()
+              private lateinit var preview: FrameLayout
+              private lateinit var content: LinearLayout
+              private lateinit var tabs: LinearLayout
+              private var tab = 0
+              private var day = 0
+              private val ink = Color.parseColor("#1C1C1E")
+              private val grey = Color.parseColor("#6C6C70")
+              private val acc = Color.parseColor("#5B3FD9")
+              private val pal = listOf("#FFFFFF", "#111111", "#2A2160", "#0E0C1F", "#8B5CF6", "#38BDF8", "#34D399",
+                  "#FBBF24", "#FB7185", "#F97316", "#2563EB", "#6B1020", "#0F4D3A", "#9CA3AF")
           
+              private fun dp(x: Int) = (x * resources.displayMetrics.density).toInt()
               private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()
+              private fun put(k: String, v: String) = Cfg.edit(this) { putString(k, v) }
           
-              private fun head(t: String) {
-                  box.addView(TextView(this).apply {
-                      text = t; textSize = 17f; setPadding(0, 40, 0, 8); setTypeface(null, Typeface.BOLD)
-                  })
+              private fun redraw() {
+                  try {
+                      val rv = LessonWidget.build(this)
+                      preview.removeAllViews()
+                      preview.addView(rv.apply(this, preview))
+                  } catch (e: Exception) { }
+                  LessonWidget.refresh(this)
               }
           
-              private fun field(k: String, label: String, def: String, multi: Boolean = false) {
-                  box.addView(TextView(this).apply { text = label; textSize = 13f })
-                  val e = EditText(this)
-                  e.setText(Cfg.s(this, k, def))
-                  if (multi) { e.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE; e.textSize = 13f }
-                  box.addView(e)
-                  ed[k] = e
+              private fun label(t: String, size: Float = 13f, bold: Boolean = false) = TextView(this).apply {
+                  text = t; textSize = size; setTextColor(if (bold) ink else grey)
+                  if (bold) setTypeface(null, Typeface.BOLD)
+                  setPadding(0, dp(14), 0, dp(4))
               }
           
-              private fun seek(k: String, label: String, min: Int, max: Int, def: Int) {
-                  box.addView(TextView(this).apply { text = label; textSize = 13f; setPadding(0, 16, 0, 0) })
+              private fun chip(t: String, sel: Boolean, a: () -> Unit) = TextView(this).apply {
+                  text = t; textSize = 14f; gravity = Gravity.CENTER
+                  setPadding(dp(14), dp(9), dp(14), dp(9))
+                  setTextColor(if (sel) Color.WHITE else ink)
+                  background = GradientDrawable().apply {
+                      cornerRadius = dp(20).toFloat(); setColor(if (sel) acc else Color.parseColor("#E5E5EA"))
+                  }
+                  setOnClickListener { a() }
+                  layoutParams = LinearLayout.LayoutParams(WRAP, WRAP).apply { rightMargin = dp(8) }
+              }
+          
+              private fun hscroll(items: List<View>): View {
+                  val row = LinearLayout(this)
+                  items.forEach { row.addView(it) }
+                  return HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) }
+              }
+          
+              private fun colorRow(k: String, title: String, def: String) {
+                  content.addView(label(title, 14f, true))
+                  val hex = EditText(this)
+                  hex.setText(Cfg.s(this, k, def)); hex.setTextColor(ink); hex.hint = "#RRGGBB"
+                  hex.setSingleLine()
+                  val sws = pal.map { c ->
+                      View(this).apply {
+                          background = GradientDrawable().apply {
+                              shape = GradientDrawable.OVAL; setColor(Color.parseColor(c)); setStroke(dp(1), Color.parseColor("#C7C7CC"))
+                          }
+                          layoutParams = LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(8) }
+                          setOnClickListener { hex.setText(c) }
+                      }
+                  }
+                  content.addView(hscroll(sws))
+                  hex.onChange { v ->
+                      if (Regex("^#[0-9A-Fa-f]{6}$").matches(v)) { put(k, v); redraw() }
+                  }
+                  content.addView(hex)
+              }
+          
+              private fun seek(k: String, title: String, min: Int, max: Int, def: Int) {
+                  val v = Cfg.i(this, k, def)
+                  val tv = label("$title: $v", 14f, true)
+                  content.addView(tv)
                   val s = SeekBar(this)
-                  s.max = max - min
-                  s.progress = Cfg.i(this, k, def) - min
-                  box.addView(s)
-                  sk[k] = Pair(s, min)
+                  s.max = max - min; s.progress = v - min
+                  s.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                      override fun onProgressChanged(sb: SeekBar?, p: Int, u: Boolean) {
+                          if (u) { Cfg.edit(this@MainActivity) { putInt(k, p + min) }; tv.text = "$title: ${p + min}"; redraw() }
+                      }
+                      override fun onStartTrackingTouch(sb: SeekBar?) {}
+                      override fun onStopTrackingTouch(sb: SeekBar?) {}
+                  })
+                  content.addView(s)
               }
           
-              private fun swit(k: String, label: String) {
+              private fun swit(k: String, t: String) {
                   val s = Switch(this)
-                  s.text = label
-                  s.isChecked = Cfg.b(this, k)
-                  s.setPadding(0, 16, 0, 16)
-                  box.addView(s)
-                  sw[k] = s
+                  s.text = t; s.textSize = 15f; s.setTextColor(ink); s.isChecked = Cfg.b(this, k)
+                  s.setPadding(0, dp(10), 0, dp(10))
+                  s.setOnCheckedChangeListener { _, c -> Cfg.edit(this) { putBoolean(k, c) }; redraw() }
+                  content.addView(s)
               }
           
               private fun btn(t: String, a: () -> Unit) {
-                  box.addView(Button(this).apply { text = t; setOnClickListener { a() } })
+                  content.addView(Button(this).apply { text = t; isAllCaps = false; setOnClickListener { a() } })
               }
           
-              private fun save() {
-                  Cfg.edit(this) {
-                      for ((k, e) in ed) putString(k, e.text.toString().trim())
-                      for ((k, p) in sk) putInt(k, p.first.progress + p.second)
-                      for ((k, s) in sw) putBoolean(k, s.isChecked)
-                  }
-              }
-          
-              private fun theme(n: String, a: String, b: String, c: String, d: String) {
-                  ed["bg1"]?.setText(a); ed["bg2"]?.setText(b); ed["acc"]?.setText(c); ed["txt"]?.setText(d)
-              }
-          
-              override fun onCreate(s: Bundle?) {
-                  super.onCreate(s)
-                  val sv = ScrollView(this)
-                  box = LinearLayout(this)
-                  box.orientation = LinearLayout.VERTICAL
-                  box.setPadding(40, 60, 40, 80)
-                  sv.addView(box)
-                  setContentView(sv)
-          
-                  head("Настройки виджета «Уроки»")
+              private fun look() {
+                  content.addView(label("Готовые темы", 14f, true))
                   val presets = listOf(
                       listOf("Фиолет", "#2A2160", "#0E0C1F", "#8B5CF6", "#FFFFFF"),
                       listOf("Синий", "#0F3A6B", "#06142B", "#38BDF8", "#FFFFFF"),
                       listOf("Зелёный", "#0F4D3A", "#04201A", "#34D399", "#FFFFFF"),
                       listOf("Красный", "#6B1020", "#240510", "#FB7185", "#FFFFFF"),
                       listOf("Чёрный", "#1C1C1E", "#000000", "#FFFFFF", "#FFFFFF"),
-                      listOf("Светлый", "#F4F5F7", "#DDE1E8", "#2563EB", "#111111")
-                  )
-                  val row = LinearLayout(this)
-                  for (p in presets) {
-                      row.addView(Button(this).apply {
-                          text = p[0]; setOnClickListener { theme(p[0], p[1], p[2], p[3], p[4]) }
-                      })
-                  }
-                  box.addView(HorizontalScrollView(this).apply { addView(row) })
-          
-                  field("bg1", "Фон: цвет 1 (HEX)", "#2A2160")
-                  field("bg2", "Фон: цвет 2 (HEX)", "#0E0C1F")
-                  field("acc", "Акцент: кольцо, полоса, иконки (HEX)", "#8B5CF6")
-                  field("txt", "Цвет текста (HEX)", "#FFFFFF")
-                  seek("alpha", "Прозрачность фона, %", 0, 100, 100)
-                  seek("dim", "Затемнение картинки, %", 0, 90, 40)
-                  seek("radius", "Скругление углов", 0, 100, 40)
-                  seek("size", "Размер текста, %", 70, 140, 100)
-                  swit("ring", "Кольцо с процентами")
-                  swit("bottom", "Полоса и следующий урок")
-                  swit("icons", "Иконки")
-          
-                  btn("Выбрать фоновую картинку") {
+                      listOf("Светлый", "#F4F5F7", "#DDE1E8", "#2563EB", "#111111"))
+                  content.addView(hscroll(presets.map { p ->
+                      chip(p[0], false) {
+                          put("bg1", p[1]); put("bg2", p[2]); put("acc", p[3]); put("txt", p[4]); showTab(); redraw()
+                      }
+                  }))
+                  colorRow("bg1", "Цвет фона 1", "#2A2160")
+                  colorRow("bg2", "Цвет фона 2", "#0E0C1F")
+                  colorRow("acc", "Цвет акцента (кольцо, полоса, иконки)", "#8B5CF6")
+                  colorRow("txt", "Цвет текста", "#FFFFFF")
+                  content.addView(label("Фоновая картинка", 14f, true))
+                  btn("Выбрать картинку из галереи") {
                       startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                           addCategory(Intent.CATEGORY_OPENABLE); type = "image/*"
                       }, 1)
                   }
-                  btn("Убрать картинку") {
-                      File(filesDir, "bg.jpg").delete(); save(); LessonWidget.refresh(this); toast("Картинка убрана")
+                  btn("Убрать картинку") { File(filesDir, "bg.jpg").delete(); redraw(); toast("Картинка убрана") }
+                  seek("dim", "Затемнение картинки, %", 0, 90, 40)
+                  seek("alpha", "Прозрачность фона, %", 0, 100, 100)
+                  seek("radius", "Скругление углов", 0, 100, 40)
+                  seek("size", "Размер текста, %", 70, 140, 100)
+                  content.addView(label("Что показывать", 14f, true))
+                  swit("ring", "Кольцо с процентами")
+                  swit("bottom", "Полоса и следующий урок")
+                  swit("icons", "Иконки")
+              }
+          
+              private fun clean(s: String) = s.replace(";", "").replace(",", "").replace("\n", " ").trim()
+          
+              private fun schedule() {
+                  content.addView(label("День недели", 14f, true))
+                  val dn = listOf("Пн", "Вт", "Ср", "Чт", "Пт")
+                  content.addView(hscroll(dn.mapIndexed { i, n -> chip(n, i == day) { day = i; showTab() } }))
+                  val times = Cfg.s(this, "times", Cfg.DT).split(";").toMutableList()
+                  val lines = Cfg.s(this, "sched", Cfg.DS).split("\n").toMutableList()
+                  while (lines.size < 5) lines.add("")
+                  val slots = lines[day].split(";").toMutableList()
+                  while (slots.size < times.size) slots.add("")
+                  content.addView(label("Время, предмет, кабинет. Пустой предмет значит «нет урока». Время общее для всех дней.", 12f))
+                  val te = ArrayList<EditText>(); val ne = ArrayList<EditText>(); val re = ArrayList<EditText>()
+                  fun saveAll() {
+                      lines[day] = ne.indices.joinToString(";") { i ->
+                          val n = clean(ne[i].text.toString())
+                          if (n.isEmpty()) "" else n + "," + clean(re[i].text.toString())
+                      }
+                      put("times", te.joinToString(";") { clean(it.text.toString()) })
+                      put("sched", lines.joinToString("\n"))
+                      redraw()
                   }
+                  fun ef(v: String, hint: String, w: Float): EditText {
+                      val e = EditText(this)
+                      e.setText(v); e.hint = hint; e.textSize = 14f; e.setTextColor(ink); e.setSingleLine()
+                      e.layoutParams = LinearLayout.LayoutParams(0, WRAP, w)
+                      e.onChange { saveAll() }
+                      return e
+                  }
+                  for (i in times.indices) {
+                      val row = LinearLayout(this)
+                      row.gravity = Gravity.CENTER_VERTICAL
+                      row.addView(TextView(this).apply { text = "${i + 1}"; setTextColor(grey); width = dp(22) })
+                      val t = ef(times[i], "8:00-8:45", 1.5f)
+                      val n = ef(slots[i].substringBefore(","), "Предмет", 2f)
+                      val r = ef(slots[i].substringAfter(",", ""), "Каб.", 0.9f)
+                      te.add(t); ne.add(n); re.add(r)
+                      row.addView(t); row.addView(n); row.addView(r)
+                      content.addView(row)
+                  }
+                  val ops = LinearLayout(this)
+                  ops.setPadding(0, dp(12), 0, 0)
+                  ops.addView(chip("+ урок", false) {
+                      put("times", (times + "15:00-15:45").joinToString(";")); showTab(); redraw()
+                  })
+                  if (times.size > 1) ops.addView(chip("− последний", false) {
+                      put("times", times.dropLast(1).joinToString(";")); showTab(); redraw()
+                  })
+                  content.addView(ops)
+              }
           
-                  head("Звонки")
-                  field("times", "Время уроков через ; (формат 8:00-8:45)", Cfg.DT, true)
-                  head("Расписание")
-                  field("sched", "Пн–Пт, по строке на день. Уроки через ; в формате предмет,кабинет. Пусто = нет урока.", Cfg.DS, true)
-          
-                  btn("Сохранить и обновить виджет") { save(); LessonWidget.refresh(this); toast("Готово") }
-          
-                  head("Точность и батарея")
+              private fun more() {
+                  content.addView(label("Чтобы виджет шёл точно и не отставал", 14f, true))
                   btn("Разрешить точные будильники") {
                       try {
                           if (Build.VERSION.SDK_INT >= 31)
                               startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                          else toast("На этом телефоне не нужно")
                       } catch (e: Exception) { toast("Не требуется") }
                   }
                   btn("Батарея: без ограничений") {
                       try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                       catch (e: Exception) { toast("Откройте настройки приложения вручную") }
                   }
-                  LessonWidget.refresh(this)
+                  content.addView(label("Сброс", 14f, true))
+                  btn("Сбросить всё к стандартному") {
+                      Cfg.edit(this) { clear() }; File(filesDir, "bg.jpg").delete(); showTab(); redraw(); toast("Сброшено")
+                  }
               }
+          
+              private fun showTab() {
+                  tabs.removeAllViews()
+                  listOf("Вид", "Расписание", "Ещё").forEachIndexed { i, n ->
+                      tabs.addView(chip(n, i == tab) { tab = i; showTab() })
+                  }
+                  content.removeAllViews()
+                  when (tab) { 0 -> look(); 1 -> schedule(); else -> more() }
+              }
+          
+              override fun onCreate(s: Bundle?) {
+                  super.onCreate(s)
+                  val root = LinearLayout(this)
+                  root.orientation = LinearLayout.VERTICAL
+                  root.setBackgroundColor(Color.parseColor("#F2F2F7"))
+                  root.fitsSystemWindows = true
+                  preview = FrameLayout(this)
+                  val box = FrameLayout(this)
+                  box.setBackgroundColor(Color.parseColor("#2C2C34"))
+                  box.setPadding(dp(14), dp(14), dp(14), dp(14))
+                  box.addView(preview, FrameLayout.LayoutParams(MATCH, dp(165)))
+                  root.addView(box, LinearLayout.LayoutParams(MATCH, WRAP))
+                  tabs = LinearLayout(this)
+                  tabs.setPadding(dp(14), dp(12), dp(14), dp(4))
+                  root.addView(tabs)
+                  content = LinearLayout(this)
+                  content.orientation = LinearLayout.VERTICAL
+                  content.setPadding(dp(16), 0, dp(16), dp(40))
+                  val sv = ScrollView(this)
+                  sv.addView(content)
+                  root.addView(sv, LinearLayout.LayoutParams(MATCH, 0, 1f))
+                  setContentView(root)
+                  showTab()
+                  redraw()
+              }
+          
+              override fun onResume() { super.onResume(); redraw() }
           
               override fun onActivityResult(rq: Int, rc: Int, d: Intent?) {
                   super.onActivityResult(rq, rc, d)
@@ -547,7 +681,7 @@ jobs:
                       }
                       if (bm == null) { toast("Не удалось открыть"); return }
                       File(filesDir, "bg.jpg").outputStream().use { bm.compress(Bitmap.CompressFormat.JPEG, 85, it) }
-                      save(); LessonWidget.refresh(this); toast("Картинка установлена")
+                      redraw(); toast("Картинка установлена")
                   } catch (e: Exception) { toast("Ошибка картинки") }
               }
           }
